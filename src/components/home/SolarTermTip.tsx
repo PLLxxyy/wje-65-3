@@ -1,12 +1,16 @@
 import React, { useState } from 'react'
-import { Sun, Leaf, Heart, ChevronDown, ChevronUp } from 'lucide-react'
+import { Sun, Leaf, Heart, ChevronDown, ChevronUp, ShoppingCart, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import ChalkButton from '@/components/common/ChalkButton'
 
 interface SolarTermTipProps {
   termName: string
   termDate: string
   tips: string[]
   vegetables: string[]
+  vegetableIds: string[]
+  shoppingListIds: string[]
+  onAddAllToShoppingList: (ids: string[]) => void
   className?: string
 }
 
@@ -77,9 +81,24 @@ export default function SolarTermTip({
   termDate,
   tips,
   vegetables,
+  vegetableIds,
+  shoppingListIds,
+  onAddAllToShoppingList,
   className,
 }: SolarTermTipProps) {
   const [isExpanded, setIsExpanded] = useState(true)
+  const [showSuccess, setShowSuccess] = useState(false)
+
+  const idsToAdd = vegetableIds.filter(id => !shoppingListIds.includes(id))
+  const allAdded = idsToAdd.length === 0
+
+  const handleAddAll = () => {
+    if (idsToAdd.length > 0) {
+      onAddAllToShoppingList(idsToAdd)
+      setShowSuccess(true)
+      setTimeout(() => setShowSuccess(false), 2000)
+    }
+  }
 
   return (
     <div className={cn('scroll-paper relative p-6', className)}>
@@ -155,12 +174,36 @@ export default function SolarTermTip({
                 <Leaf className="w-5 h-5" />
               </div>
               <div className="flex-1">
-                <h3 
-                  className="text-xl font-bold text-amber-800 mb-3"
-                  style={{ fontFamily: "'Ma Shan Zheng', cursive" }}
-                >
-                  当季蔬菜
-                </h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 
+                    className="text-xl font-bold text-amber-800"
+                    style={{ fontFamily: "'Ma Shan Zheng', cursive" }}
+                  >
+                    当季蔬菜
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    {showSuccess ? (
+                      <div className="flex items-center gap-1 text-green-600 font-medium">
+                        <Check className="w-4 h-4" />
+                        <span className="text-sm">已加入</span>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={handleAddAll}
+                        disabled={allAdded}
+                        className={cn(
+                          'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
+                          allAdded
+                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                            : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 shadow-md hover:shadow-lg active:scale-95'
+                        )}
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                        <span>{allAdded ? '已全部在清单中' : `一键加入 (${idsToAdd.length})`}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <div className="flex flex-wrap gap-3">
                   {vegetables.map((vegetable, index) => (
                     <div

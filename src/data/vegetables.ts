@@ -619,6 +619,11 @@ export const getVegetableById = (id: string): Vegetable | undefined => {
   return vegetables.find(v => v.id === id);
 };
 
+export const getVegetableIdByName = (name: string): string | undefined => {
+  const vegetable = vegetables.find(v => v.name === name);
+  return vegetable?.id;
+};
+
 export const getVegetablesByCategory = (category: string): Vegetable[] => {
   if (category === 'all') return vegetables;
   return vegetables.filter(v => v.category === category);

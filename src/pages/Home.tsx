@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSeasonalVegetables } from '@/hooks/useSeasonalVegetables';
 import useFavorites from '@/hooks/useFavorites';
 import useShoppingList from '@/hooks/useShoppingList';
 import { useSolarTerm } from '@/hooks/useSolarTerm';
+import { getVegetableIdByName } from '@/data/vegetables';
 import RegionSelector from '@/components/home/RegionSelector';
 import MonthSelector from '@/components/home/MonthSelector';
 import VegetableGrid from '@/components/browse/VegetableGrid';
@@ -15,8 +16,15 @@ export default function Home() {
   const navigate = useNavigate();
   const { seasonalVegetables, selectedRegion, selectedMonth, setSelectedRegion, setSelectedMonth } = useSeasonalVegetables();
   const { loved, wantToTry, toggleLoved, toggleWantToTry, isLoved, isWantToTry } = useFavorites();
-  const { items, addItem, removeItem, isInList, getItemQuantity } = useShoppingList();
+  const { items, addItem, removeItem, isInList, getItemQuantity, addFromVegetableIds } = useShoppingList();
   const { currentTerm, currentTips } = useSolarTerm();
+
+  const currentVegetableIds = useMemo(() => {
+    if (!currentTerm) return [];
+    return currentTerm.vegetables
+      .map(name => getVegetableIdByName(name))
+      .filter((id): id is string => id !== undefined);
+  }, [currentTerm]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-green-50">
@@ -49,6 +57,9 @@ export default function Home() {
               termDate={currentTerm.date}
               tips={currentTips}
               vegetables={currentTerm.vegetables}
+              vegetableIds={currentVegetableIds}
+              shoppingListIds={items.map(item => item.vegetableId)}
+              onAddAllToShoppingList={addFromVegetableIds}
             />
           </div>
         </section>
